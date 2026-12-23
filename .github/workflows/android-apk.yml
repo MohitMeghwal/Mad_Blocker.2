@@ -1,0 +1,63 @@
+name: Build MAD BLOCKER APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'MAD-BLOCKER-GitHub-Ready.zip'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK from uploaded ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract Android project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f MAD-BLOCKER-GitHub-Ready.zip || { echo 'Missing MAD-BLOCKER-GitHub-Ready.zip in repository root.'; exit 1; }
+          mkdir -p project
+          unzip -q MAD-BLOCKER-GitHub-Ready.zip -d project
+          test -f project/settings.gradle.kts
+          test -f project/app/build.gradle.kts
+          test -f project/app/src/main/AndroidManifest.xml
+          echo 'Project ZIP extracted and structure verified.'
+
+      - name: Build debug APK
+        shell: bash
+        run: gradle --no-daemon -p project :app:assembleDebug
+
+      - name: Prepare installable APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cp project/app/build/outputs/apk/debug/app-debug.apk release/MAD-BLOCKER-debug.apk
+          ls -lh release/MAD-BLOCKER-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAD-BLOCKER-APK
+          path: release/MAD-BLOCKER-debug.apk
+          if-no-files-found: error
+          retention-days: 30
