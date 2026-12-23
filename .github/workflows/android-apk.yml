@@ -34,9 +34,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f MAD-BLOCKER-GitHub-Ready.zip || { echo 'Missing MAD-BLOCKER-GitHub-Ready.zip in repository root.'; exit 1; }
+          test -f MAD-BLOCKER-GitHub-Ready-1.zip || { echo 'Missing MAD-BLOCKER-GitHub-Ready-1.zip in repository root.'; exit 1; }
           mkdir -p project
-          unzip -q MAD-BLOCKER-GitHub-Ready.zip -d project
+          unzip -q MAD-BLOCKER-GitHub-Ready-1.zip -d project
           test -f project/settings.gradle.kts
           test -f project/app/build.gradle.kts
           test -f project/app/src/main/AndroidManifest.xml
